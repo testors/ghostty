@@ -1997,6 +1997,23 @@ fn resizeWindow(
         return;
     }
 
+    _ = try self.resizeWindowToGrid(
+        if (size.columns > 0) @max(size.columns, min_resize_width_cells) else 0,
+        if (size.rows > 0) @max(size.rows, min_resize_height_cells) else 0,
+        false,
+    );
+}
+
+/// Ask the apprt to resize the window so that this surface has the given
+/// number of columns and rows. A zero dimension is kept as is. If `tabs`
+/// is true, a window with other tabs is resized too. Returns whether the
+/// window was resized.
+fn resizeWindowToGrid(
+    self: *Surface,
+    columns: u32,
+    rows: u32,
+    tabs: bool,
+) !bool {
     // Our cell size and padding are in pixels but the apprt expects
     // points. We use the configured padding rather than the current
     // padding since balanced padding depends on the size.
@@ -2005,18 +2022,19 @@ fn resizeWindow(
         scale.x * font.face.default_dpi,
         scale.y * font.face.default_dpi,
     );
-    const width: f32 = @floatFromInt(@max(size.columns, min_resize_width_cells) *
+    const width: f32 = @floatFromInt(columns *
         self.size.cell.width + padding.left + padding.right);
-    const height: f32 = @floatFromInt(@max(size.rows, min_resize_height_cells) *
+    const height: f32 = @floatFromInt(rows *
         self.size.cell.height + padding.top + padding.bottom);
 
     // A zero dimension is passed through so the apprt keeps it as is.
-    _ = try self.rt_app.performAction(
+    return try self.rt_app.performAction(
         .{ .surface = self },
         .resize_window,
         .{
-            .width = if (size.columns > 0) @intFromFloat(@ceil(width / scale.x)) else 0,
-            .height = if (size.rows > 0) @intFromFloat(@ceil(height / scale.y)) else 0,
+            .width = if (columns > 0) @intFromFloat(@ceil(width / scale.x)) else 0,
+            .height = if (rows > 0) @intFromFloat(@ceil(height / scale.y)) else 0,
+            .tabs = tabs,
         },
     );
 }
@@ -5432,6 +5450,37 @@ pub fn performBindingAction(self: *Surface, action: input.Binding.Action) !bool 
 
             // Mark that we manually adjusted the font size
             self.font_size_adjusted = true;
+        },
+
+        inline .increase_font_size_keep_grid,
+        .decrease_font_size_keep_grid,
+        .reset_font_size_keep_grid,
+        => |delta, tag| {
+            log.debug("{t}", .{tag});
+
+            // The grid to keep, before the new cell size changes it.
+            const grid = self.size.grid();
+
+            // The font size changes as with the actions without _keep_grid.
+            // Max delta is somewhat arbitrary.
+            var size = self.font_size;
+            size.points = switch (tag) {
+                .increase_font_size_keep_grid => @min(size.points + @max(0, @min(255, delta)), 255),
+                .decrease_font_size_keep_grid => @max(1, size.points - @max(0, @min(255, delta))),
+                .reset_font_size_keep_grid => self.config.original_font_size,
+                else => comptime unreachable,
+            };
+            try self.setFontSize(size);
+
+            // Mark whether we manually adjusted the font size. A reset
+            // also resets the manual adjustment state.
+            self.font_size_adjusted = tag != .reset_font_size_keep_grid;
+
+            // If the window can't be resized, such as in a split, only the
+            // font size changes.
+            if (!try self.resizeWindowToGrid(grid.columns, grid.rows, true)) {
+                log.debug("window not resized to keep the grid", .{});
+            }
         },
 
         .reset_font_size => {

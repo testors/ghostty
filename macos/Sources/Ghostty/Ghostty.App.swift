@@ -2238,7 +2238,8 @@ extension Ghostty {
                 guard let controller = surfaceView.window?.windowController as? TerminalController else { return false }
                 return controller.resizeWindow(
                     surfaceView,
-                    to: NSSize(width: Double(v.width), height: Double(v.height))
+                    to: NSSize(width: Double(v.width), height: Double(v.height)),
+                    tabs: v.tabs
                 )
 
             default:

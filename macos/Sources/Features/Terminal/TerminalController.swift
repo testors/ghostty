@@ -1618,13 +1618,14 @@ class TerminalController: BaseTerminalController, TabGroupCloseCoordinator.Contr
     /// Resize the window so that the given surface is the given size, keeping
     /// any zero dimension as is. This is only done if the surface is the only
     /// terminal in the window, since otherwise it would resize other terminals
-    /// (including other tabs, which share the window frame).
-    func resizeWindow(_ surfaceView: Ghostty.SurfaceView, to size: NSSize) -> Bool {
+    /// (including other tabs, which share the window frame). With `tabs`, a
+    /// window with other tabs is resized too.
+    func resizeWindow(_ surfaceView: Ghostty.SurfaceView, to size: NSSize, tabs: Bool = false) -> Bool {
         guard let window,
               let screen = window.screen ?? NSScreen.main,
               case .leaf(let view) = surfaceTree.root, view == surfaceView,
               !surfaceView.inspectorVisible,
-              (window.tabGroup?.windows.count ?? 1) == 1,
+              tabs || (window.tabGroup?.windows.count ?? 1) == 1,
               !(fullscreenStyle?.isFullscreen ?? false) else { return false }
 
         // Resize the window by the change in surface size so the titlebar and

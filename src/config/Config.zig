@@ -7347,6 +7347,23 @@ pub const Keybinds = struct {
                 .{ .jump_to_prompt = 1 },
             );
 
+            // Change the font size and resize the window to keep the grid
+            try self.set.put(
+                alloc,
+                .{ .key = .{ .unicode = '=' }, .mods = .{ .super = true, .shift = true } },
+                .{ .increase_font_size_keep_grid = 1 },
+            );
+            try self.set.put(
+                alloc,
+                .{ .key = .{ .unicode = '-' }, .mods = .{ .super = true, .shift = true } },
+                .{ .decrease_font_size_keep_grid = 1 },
+            );
+            try self.set.put(
+                alloc,
+                .{ .key = .{ .unicode = '0' }, .mods = .{ .super = true, .shift = true } },
+                .{ .reset_font_size_keep_grid = {} },
+            );
+
             // Mac windowing
             try self.set.put(
                 alloc,

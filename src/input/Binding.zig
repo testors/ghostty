@@ -397,8 +397,28 @@ pub const Action = union(enum) {
     /// by 1.5 points.
     decrease_font_size: f32,
 
+    /// Increase the font size like `increase_font_size` and resize the
+    /// window so that the terminal keeps its number of columns and rows.
+    ///
+    /// The window is only resized when the terminal is not in a split and
+    /// the window is not fullscreen, otherwise only the font size changes.
+    /// The window is not made larger than the screen, so the terminal can
+    /// still lose columns or rows at the screen edges. On macOS, the other
+    /// tabs in the window are resized with it.
+    increase_font_size_keep_grid: f32,
+
+    /// Decrease the font size like `decrease_font_size` and resize the
+    /// window so that the terminal keeps its number of columns and rows.
+    /// See `increase_font_size_keep_grid` for when the window is resized.
+    decrease_font_size_keep_grid: f32,
+
     /// Reset the font size to the original configured size.
     reset_font_size,
+
+    /// Reset the font size like `reset_font_size` and resize the window
+    /// so that the terminal keeps its number of columns and rows. See
+    /// `increase_font_size_keep_grid` for when the window is resized.
+    reset_font_size_keep_grid,
 
     /// Set the font size to the specified size in points (pt).
     ///
@@ -1428,7 +1448,10 @@ pub const Action = union(enum) {
             .paste_from_selection,
             .increase_font_size,
             .decrease_font_size,
+            .increase_font_size_keep_grid,
+            .decrease_font_size_keep_grid,
             .reset_font_size,
+            .reset_font_size_keep_grid,
             .set_font_size,
             .prompt_surface_title,
             .prompt_tab_title,

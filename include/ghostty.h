@@ -818,6 +818,7 @@ typedef struct {
 typedef struct {
   uint32_t width;
   uint32_t height;
+  bool tabs;
 } ghostty_action_resize_window_s;
 
 // apprt.action.CellSize

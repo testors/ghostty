@@ -772,6 +772,10 @@ pub const InitialSize = extern struct {
 pub const ResizeWindow = extern struct {
     width: u32,
     height: u32,
+
+    /// Whether to resize a window that has other tabs too. They share the
+    /// window frame, so they are resized with it.
+    tabs: bool,
 };
 
 pub const CellSize = extern struct {

@@ -232,10 +232,28 @@ fn actionCommands(action: Action.Key) []const Command {
             .description = i18n.N_("Decrease the font size by 1 point."),
         }},
 
+        .increase_font_size_keep_grid => comptime &.{.{
+            .action = .{ .increase_font_size_keep_grid = 1 },
+            .title = i18n.N_("Increase Font Size and Window"),
+            .description = i18n.N_("Increase the font size by 1 point and resize the window to keep the columns and rows."),
+        }},
+
+        .decrease_font_size_keep_grid => comptime &.{.{
+            .action = .{ .decrease_font_size_keep_grid = 1 },
+            .title = i18n.N_("Decrease Font Size and Window"),
+            .description = i18n.N_("Decrease the font size by 1 point and resize the window to keep the columns and rows."),
+        }},
+
         .reset_font_size => comptime &.{.{
             .action = .reset_font_size,
             .title = i18n.N_("Reset Font Size"),
             .description = i18n.N_("Reset the font size to the default."),
+        }},
+
+        .reset_font_size_keep_grid => comptime &.{.{
+            .action = .reset_font_size_keep_grid,
+            .title = i18n.N_("Reset Font Size and Window"),
+            .description = i18n.N_("Reset the font size to the default and resize the window to keep the columns and rows."),
         }},
 
         .clear_screen => comptime &.{.{
