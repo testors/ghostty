@@ -75,6 +75,8 @@ class AppDelegate: NSObject,
     @IBOutlet private var menuChangeTabTitle: NSMenuItem?
     @IBOutlet private var menuResetTitle: NSMenuItem?
     @IBOutlet private var menuResetTabTitle: NSMenuItem?
+    @IBOutlet private var menuChangeBadge: NSMenuItem?
+    @IBOutlet private var menuToggleBadge: NSMenuItem?
     @IBOutlet private var menuReadonly: NSMenuItem?
     @IBOutlet private var menuQuickTerminal: NSMenuItem?
     @IBOutlet private var menuTerminalInspector: NSMenuItem?
@@ -1038,6 +1040,10 @@ class AppDelegate: NSObject,
         tileWindows(on: nil)
     }
 
+    @IBAction func toggleBadge(_ sender: Any?) {
+        ghostty.toggleBadge()
+    }
+
     /// Arranges the terminal windows on `screen` in a grid. Without a
     /// screen, this uses the screen of the focused window, or of the
     /// terminal window that was focused last.
@@ -1289,6 +1295,8 @@ extension AppDelegate {
         syncMenuShortcut(config, action: "prompt_tab_title", menuItem: self.menuChangeTabTitle)
         syncMenuShortcut(config, action: "reset_surface_title", menuItem: self.menuResetTitle)
         syncMenuShortcut(config, action: "reset_tab_title", menuItem: self.menuResetTabTitle)
+        syncMenuShortcut(config, action: "prompt_surface_badge", menuItem: self.menuChangeBadge)
+        syncMenuShortcut(config, action: "toggle_badge", menuItem: self.menuToggleBadge)
         syncMenuShortcut(config, action: "toggle_quick_terminal", menuItem: self.menuQuickTerminal)
         syncMenuShortcut(config, action: "toggle_visibility", menuItem: self.menuToggleVisibility)
         syncMenuShortcut(config, action: "toggle_window_float_on_top", menuItem: self.menuFloatOnTop)
@@ -1376,6 +1384,10 @@ extension AppDelegate: NSMenuItemValidation {
             // Float on top items only active if the key window is a primary
             // terminal window (not quick terminal).
             return NSApp.keyWindow is TerminalWindow
+
+        case #selector(toggleBadge(_:)):
+            item.state = ghostty.badgeVisible ? .on : .off
+            return true
 
         case #selector(undo(_:)):
             if undoManager.canUndo {

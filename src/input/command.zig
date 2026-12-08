@@ -507,6 +507,18 @@ fn actionCommands(action: Action.Key) []const Command {
             .description = i18n.N_("Reset the window title to the title set by the terminal."),
         }},
 
+        .prompt_surface_badge => comptime &.{.{
+            .action = .prompt_surface_badge,
+            .title = "Change Terminal Badge…",
+            .description = "Prompt for a new badge for the current terminal.",
+        }},
+
+        .toggle_badge => comptime &.{.{
+            .action = .toggle_badge,
+            .title = "Toggle Terminal Badges",
+            .description = "Show or hide the badges of all terminals.",
+        }},
+
         .new_split => comptime &.{
             .{
                 .action = .{ .new_split = .left },

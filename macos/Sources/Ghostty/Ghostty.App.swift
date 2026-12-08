@@ -25,7 +25,18 @@ extension Ghostty {
         /// The global app configuration. This defines the app level configuration plus any behavior
         /// for new windows, tabs, etc. Note that when creating a new window, it may inherit some
         /// configuration (i.e. font size) from the previously focused window. This would override this.
-        @Published private(set) var config: Config
+        @Published private(set) var config: Config {
+            didSet {
+                // A change of the setting ends what toggle_badge did.
+                if config.badge != oldValue.badge {
+                    badgeVisible = config.badge
+                }
+            }
+        }
+
+        /// Whether terminals show their badges. This is the `badge` configuration
+        /// until the `toggle_badge` action flips it.
+        @Published private(set) var badgeVisible: Bool = true
 
         /// Preferred config file than the default ones
         private(set) var configPath: String?
@@ -52,6 +63,7 @@ extension Ghostty {
                 readiness = .error
                 return
             }
+            self.badgeVisible = config.badge
 
             // Create our "runtime" config. The "runtime" is the configuration that ghostty
             // uses to interface with the application runtime environment.
@@ -143,6 +155,11 @@ extension Ghostty {
                 action.len = UInt(fileURL.count)
                 _ = App.openURL(action)
             }
+        }
+
+        /// Show or hide the badges of all terminals.
+        func toggleBadge() {
+            badgeVisible.toggle()
         }
 
         /// Reload the configuration.
@@ -708,6 +725,14 @@ extension Ghostty {
 
             case GHOSTTY_ACTION_TILE_WINDOWS:
                 return tileWindows(app, target: target)
+
+            case GHOSTTY_ACTION_PROMPT_BADGE:
+                return promptBadge(app, target: target)
+
+            case GHOSTTY_ACTION_TOGGLE_BADGE:
+                guard let app_ud = ghostty_app_userdata(app) else { return false }
+                Unmanaged<App>.fromOpaque(app_ud).takeUnretainedValue().toggleBadge()
+                return true
 
             case GHOSTTY_ACTION_RESIZE_WINDOW:
                 return resizeWindow(app, target: target, v: action.action.resize_window)
@@ -2199,6 +2224,26 @@ extension Ghostty {
 
             default:
                 assertionFailure()
+            }
+        }
+
+        private static func promptBadge(
+            _ app: ghostty_app_t,
+            target: ghostty_target_s) -> Bool {
+            switch target.tag {
+            case GHOSTTY_TARGET_APP:
+                Ghostty.logger.warning("badge prompt does nothing with an app target")
+                return false
+
+            case GHOSTTY_TARGET_SURFACE:
+                guard let surface = target.target.surface else { return false }
+                guard let surfaceView = self.surfaceView(from: surface) else { return false }
+                surfaceView.promptBadge()
+                return true
+
+            default:
+                assertionFailure()
+                return false
             }
         }
 

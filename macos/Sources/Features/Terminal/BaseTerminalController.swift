@@ -103,8 +103,15 @@ class BaseTerminalController: NSWindowController,
     /// An override title for the tab/window set by the user via prompt_tab_title.
     /// When set, this takes precedence over the computed title from the terminal.
     var titleOverride: String? {
-        didSet { applyTitleToWindow() }
+        didSet {
+            applyTitleToWindow()
+            observeSurfaceWindowTitles(restart: true)
+        }
     }
+
+    /// The subscriptions that keep the `windowTitle` of each surface in the tree
+    /// current, by the ID of the surface.
+    private var windowTitleCancellables: [Ghostty.SurfaceView.ID: AnyCancellable] = [:]
 
     /// The last computed title from the focused surface (without the override).
     private var lastComputedTitle: String = "👻"
@@ -152,6 +159,7 @@ class BaseTerminalController: NSWindowController,
         guard let ghostty_app = ghostty.app else { preconditionFailure("app must be loaded") }
         self.surfaceTree = tree ?? .init(view: Ghostty.SurfaceView(ghostty_app, baseConfig: base))
         Self.updateSurfaceControllers(self, from: .init(), to: surfaceTree)
+        observeSurfaceWindowTitles()
 
         // Setup our bell state for the window
         setupBellNotificationPublisher()
@@ -343,6 +351,7 @@ class BaseTerminalController: NSWindowController,
             focusedSurface = nil
         }
         syncSurfaceTreeOcclusionState()
+        observeSurfaceWindowTitles()
     }
 
     /// Update all surfaces with the focus state. This ensures that libghostty has an accurate view about
@@ -1011,12 +1020,35 @@ class BaseTerminalController: NSWindowController,
     /// Recompute the title from the focused surface. This is used when
     /// configuration changes that affect the title format.
     func recomputeTitle() {
+        observeSurfaceWindowTitles(restart: true)
+
         guard let surface = focusedSurface else { return }
         let formatted = formattedTitle(
             title: surface.title,
             pwd: surface.pwd,
             isOverridden: surface.isTitleOverridden)
         titleDidChange(to: computeTitle(title: formatted, bell: surface.bell))
+    }
+
+    /// Keep the `windowTitle` of every surface in the tree current, which a surface
+    /// shows as its badge. Surfaces already observed are left alone unless `restart`
+    /// is set, which is for a change to something other than a surface's title and
+    /// pwd: the title override or the title format.
+    private func observeSurfaceWindowTitles(restart: Bool = false) {
+        let ids = restart ? [] : Set(surfaceTree.map(\.id))
+        windowTitleCancellables = windowTitleCancellables.filter { ids.contains($0.key) }
+
+        for surface in surfaceTree where windowTitleCancellables[surface.id] == nil {
+            windowTitleCancellables[surface.id] = surface.$title
+                .combineLatest(surface.$pwd)
+                .sink { [weak self, weak surface] title, pwd in
+                    guard let self, let surface else { return }
+                    surface.windowTitle = self.titleOverride ?? self.formattedTitle(
+                        title: title,
+                        pwd: pwd,
+                        isOverridden: surface.isTitleOverridden)
+                }
+        }
     }
 
     private func applyTitleToWindow() {

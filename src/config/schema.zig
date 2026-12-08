@@ -331,6 +331,7 @@ fn categoryOf(comptime key: []const u8) Category {
         .{ "palette", .appearance },
         .{ "cursor-", .appearance },
         .{ "unfocused-split-", .appearance },
+        .{ "badge", .appearance },
         .{ "search-", .appearance },
         .{ "custom-shader", .appearance },
         .{ "mouse-", .mouse },

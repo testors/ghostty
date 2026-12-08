@@ -216,6 +216,8 @@ pub const CommandPalette = extern struct {
             .undo,
             .reset_window_size,
             .tile_windows,
+            .prompt_surface_badge,
+            .toggle_badge,
             .toggle_window_float_on_top,
             => false,
 

@@ -72,6 +72,16 @@ extension Ghostty {
                 }
                 .ghosttySurfaceView(surfaceView)
 
+                // The badge is below every other overlay so that none of them is tinted by it.
+                if ghostty.badgeVisible,
+                   let badge = surfaceView.badge ?? surfaceView.windowTitle, !badge.isEmpty {
+                    SurfaceBadge(
+                        text: badge,
+                        color: surfaceView.derivedConfig.badgeColor,
+                        opacity: surfaceView.derivedConfig.badgeOpacity,
+                        fontSize: surfaceView.derivedConfig.badgeFontSize)
+                }
+
                 // Progress report
                 if let progressReport = surfaceView.progressReport, progressReport.state != .remove {
                     VStack(spacing: 0) {

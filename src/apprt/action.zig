@@ -388,6 +388,12 @@ pub const Action = union(Key) {
     /// window. With an app target, the apprt picks the screen.
     tile_windows,
 
+    /// Prompt the user for the badge of the target surface.
+    prompt_badge,
+
+    /// Show or hide the badges of all surfaces.
+    toggle_badge,
+
     /// Sync with: ghostty_action_tag_e
     pub const Key = enum(c_int) {
         quit,
@@ -465,6 +471,8 @@ pub const Action = union(Key) {
         remote_session,
         open_remote_path,
         tile_windows,
+        prompt_badge,
+        toggle_badge,
 
         test "ghostty.h Action.Key" {
             try lib.checkGhosttyHEnum(Key, "GHOSTTY_ACTION_");

@@ -16,6 +16,7 @@
             <connections>
                 <outlet property="menuAbout" destination="5kV-Vb-QxS" id="Y5y-UO-NK6"/>
                 <outlet property="menuBringAllToFront" destination="LE2-aR-0XJ" id="AP9-oK-60V"/>
+                <outlet property="menuChangeBadge" destination="bdg-ch-t01" id="bdg-ch-o01"/>
                 <outlet property="menuChangeTabTitle" destination="iac-lh-Cl7" id="tId-v0-a3E"/>
                 <outlet property="menuChangeTitle" destination="24I-xg-qIq" id="kg6-kT-jNL"/>
                 <outlet property="menuResetTabTitle" destination="rst-tb-t01" id="rst-tb-o01"/>
@@ -71,6 +72,7 @@
                 <outlet property="menuSplitUp" destination="Ggp-7N-GbX" id="YJF-uq-S4Y"/>
                 <outlet property="menuTerminalInspector" destination="QwP-M5-fvh" id="wJi-Dh-S9f"/>
                 <outlet property="menuTileWindows" destination="tlw-Mn-Itm" id="tlw-Mn-Out"/>
+                <outlet property="menuToggleBadge" destination="bdg-tg-t01" id="bdg-tg-o01"/>
                 <outlet property="menuToggleFullScreen" destination="8kY-Pi-KaY" id="yQg-6V-OO6"/>
                 <outlet property="menuToggleVisibility" destination="DOX-wA-ilh" id="iBj-Bc-2bq"/>
                 <outlet property="menuUndo" destination="r83-CV-syt" id="bU9-0b-xgQ"/>
@@ -372,6 +374,18 @@
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <connections>
                                     <action selector="resetTitle:" target="-1" id="rst-tm-a01"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Change Terminal Badge..." id="bdg-ch-t01">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="changeBadge:" target="-1" id="bdg-ch-a01"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Show Terminal Badges" id="bdg-tg-t01">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="toggleBadge:" target="bbz-4X-AYv" id="bdg-tg-a01"/>
                                 </connections>
                             </menuItem>
                             <menuItem title="Terminal Read-only" id="xpe-ia-Yjw">

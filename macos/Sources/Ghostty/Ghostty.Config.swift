@@ -510,6 +510,48 @@ extension Ghostty {
             )
         }
 
+        var badge: Bool {
+            guard let config = self.config else { return true }
+            var v = true
+            let key = "badge"
+            _ = ghostty_config_get(config, &v, key, UInt(key.lengthOfBytes(using: .utf8)))
+            return v
+        }
+
+        /// The color of the badge, which is the foreground color unless `badge-color` is set.
+        var badgeColor: Color {
+            guard let config = self.config else { return Color(NSColor.textColor) }
+
+            var color: ghostty_config_color_s = .init()
+            let key = "badge-color"
+            if !ghostty_config_get(config, &color, key, UInt(key.lengthOfBytes(using: .utf8))) {
+                let fg_key = "foreground"
+                _ = ghostty_config_get(config, &color, fg_key, UInt(fg_key.lengthOfBytes(using: .utf8)))
+            }
+
+            return .init(
+                red: Double(color.r) / 255,
+                green: Double(color.g) / 255,
+                blue: Double(color.b) / 255
+            )
+        }
+
+        var badgeOpacity: Double {
+            guard let config = self.config else { return 0.3 }
+            var v: Double = 0.3
+            let key = "badge-opacity"
+            _ = ghostty_config_get(config, &v, key, UInt(key.lengthOfBytes(using: .utf8)))
+            return v
+        }
+
+        var badgeFontSize: CGFloat {
+            guard let config = self.config else { return 72 }
+            var v: Float = 72
+            let key = "badge-font-size"
+            _ = ghostty_config_get(config, &v, key, UInt(key.lengthOfBytes(using: .utf8)))
+            return CGFloat(v)
+        }
+
         var backgroundOpacity: Double {
             guard let config = self.config else { return 1 }
             var v: Double = 1

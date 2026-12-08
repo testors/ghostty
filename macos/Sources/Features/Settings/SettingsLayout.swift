@@ -60,6 +60,12 @@ enum SettingsLayout {
                     "unfocused-split-fill",
                     "split-divider-color",
                 ]),
+                Section(title: "Badge", keys: [
+                    "badge",
+                    "badge-color",
+                    "badge-opacity",
+                    "badge-font-size",
+                ]),
             ]
 
         case .font:
@@ -212,6 +218,7 @@ enum SettingsLayout {
         "background-image-opacity",
         "unfocused-split-opacity",
         "cursor-opacity",
+        "badge-opacity",
         "faint-opacity",
         "bell-audio-volume",
     ]

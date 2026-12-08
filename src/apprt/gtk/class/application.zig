@@ -828,6 +828,8 @@ pub const Application = extern struct {
             .color_change,
             .reset_window_size,
             .tile_windows,
+            .prompt_badge,
+            .toggle_badge,
             .check_for_updates,
             .undo,
             .redo,

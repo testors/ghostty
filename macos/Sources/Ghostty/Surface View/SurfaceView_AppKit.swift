@@ -19,6 +19,18 @@ extension Ghostty {
             }
         }
 
+        /// The badge the user gave this surface. When nil, the badge is `windowTitle`.
+        @Published var badge: String? {
+            didSet {
+                guard badge != oldValue else { return }
+                invalidateRestorableState()
+            }
+        }
+
+        /// The title the window shows while this surface is focused, without the
+        /// bell and the pencil. The window controller keeps this current.
+        @Published var windowTitle: String?
+
         // The progress report (if any)
         override var progressReport: Action.ProgressReport? {
             didSet {
@@ -618,6 +630,36 @@ extension Ghostty {
                 // On macOS 26 RC, this codepath results in the "OK" button not being
                 // visible. The above codepath should be taken most times but I'm just
                 // noting this as something I noticed consistently.
+                completionHandler(alert.runModal())
+            }
+        }
+
+        /// Set the badge by prompting the user.
+        func promptBadge() {
+            let alert = NSAlert()
+            alert.messageText = "Change Terminal Badge"
+            alert.informativeText = "Leave blank to show the window title."
+            alert.alertStyle = .informational
+
+            let textField = NSTextField(frame: NSRect(x: 0, y: 0, width: 250, height: 24))
+            textField.stringValue = badge ?? ""
+            alert.accessoryView = textField
+
+            alert.addButton(withTitle: "OK")
+            alert.addButton(withTitle: "Cancel")
+
+            alert.window.initialFirstResponder = textField
+
+            let completionHandler: (NSApplication.ModalResponse) -> Void = { [weak self] response in
+                guard let self, response == .alertFirstButtonReturn else { return }
+                let newBadge = textField.stringValue
+                badge = newBadge.isEmpty ? nil : newBadge
+            }
+
+            // See promptTitle for why the sheet is preferred.
+            if let window {
+                alert.beginSheetModal(for: window, completionHandler: completionHandler)
+            } else {
                 completionHandler(alert.runModal())
             }
         }
@@ -1647,6 +1689,7 @@ extension Ghostty {
             item = menu.addItem(withTitle: "Change Tab Title...", action: #selector(BaseTerminalController.changeTabTitle(_:)), keyEquivalent: "")
             item.setImageIfDesired(systemSymbolName: "pencil.line")
             item = menu.addItem(withTitle: "Change Terminal Title...", action: #selector(changeTitle(_:)), keyEquivalent: "")
+            item = menu.addItem(withTitle: "Change Terminal Badge...", action: #selector(changeBadge(_:)), keyEquivalent: "")
 
             return menu
         }
@@ -1789,6 +1832,10 @@ extension Ghostty {
             promptTitle()
         }
 
+        @IBAction func changeBadge(_ sender: Any) {
+            promptBadge()
+        }
+
         /// Show a user notification and associate it with this surface
         func showUserNotification(title: String, body: String, requireFocus: Bool = true) {
             let content = UNMutableNotificationContent()
@@ -1863,6 +1910,9 @@ extension Ghostty {
             let windowTitleFontFamily: String?
             let windowAppearance: NSAppearance?
             let scrollbar: Ghostty.Config.Scrollbar
+            let badgeColor: Color
+            let badgeOpacity: Double
+            let badgeFontSize: CGFloat
 
             init() {
                 self.backgroundColor = Color(NSColor.windowBackgroundColor)
@@ -1872,6 +1922,9 @@ extension Ghostty {
                 self.windowTitleFontFamily = nil
                 self.windowAppearance = nil
                 self.scrollbar = .system
+                self.badgeColor = Color(NSColor.textColor)
+                self.badgeOpacity = 0.3
+                self.badgeFontSize = 72
             }
 
             init(_ config: Ghostty.Config) {
@@ -1882,6 +1935,9 @@ extension Ghostty {
                 self.windowTitleFontFamily = config.windowTitleFontFamily
                 self.windowAppearance = .init(ghosttyConfig: config)
                 self.scrollbar = config.scrollbar
+                self.badgeColor = config.badgeColor
+                self.badgeOpacity = config.badgeOpacity
+                self.badgeFontSize = config.badgeFontSize
             }
         }
 
@@ -1892,6 +1948,7 @@ extension Ghostty {
             case uuid
             case title
             case isUserSetTitle
+            case badge
         }
 
         required convenience init(from decoder: Decoder) throws {
@@ -1908,8 +1965,11 @@ extension Ghostty {
             config.workingDirectory = try container.decode(String?.self, forKey: .pwd)
             let savedTitle = try container.decodeIfPresent(String.self, forKey: .title)
             let isUserSetTitle = try container.decodeIfPresent(Bool.self, forKey: .isUserSetTitle) ?? false
+            let savedBadge = try container.decodeIfPresent(String.self, forKey: .badge)
 
             self.init(app, baseConfig: config, uuid: uuid)
+
+            self.badge = savedBadge
 
             // Restore the saved title after initialization
             if let title = savedTitle {
@@ -1927,6 +1987,7 @@ extension Ghostty {
             try container.encode(id.uuidString, forKey: .uuid)
             try container.encode(title, forKey: .title)
             try container.encode(titleFromTerminal != nil, forKey: .isUserSetTitle)
+            try container.encodeIfPresent(badge, forKey: .badge)
         }
     }
 }

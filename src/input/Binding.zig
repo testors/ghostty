@@ -661,6 +661,21 @@ pub const Action = union(enum) {
     /// On macOS, this is equivalent to resetting the tab title.
     reset_window_title,
 
+    /// Change the badge of the current focused surface via a pop-up prompt.
+    /// The badge is the name shown in large text at the top right of the
+    /// surface. A surface without a badge of its own shows the window
+    /// title, and an empty badge goes back to that. See the `badge`
+    /// configuration.
+    ///
+    /// Only implemented on macOS.
+    prompt_surface_badge,
+
+    /// Show or hide the badges of all terminals. This lasts until Ghostty
+    /// quits or the `badge` configuration changes.
+    ///
+    /// Only implemented on macOS.
+    toggle_badge,
+
     /// Create a new split in the specified direction.
     ///
     /// Valid arguments:
@@ -1428,6 +1443,7 @@ pub const Action = union(enum) {
             .undo,
             .redo,
             .tile_windows,
+            .toggle_badge,
             => .app,
 
             // Obviously surface actions.
@@ -1462,6 +1478,7 @@ pub const Action = union(enum) {
             .reset_surface_title,
             .reset_tab_title,
             .reset_window_title,
+            .prompt_surface_badge,
             .clear_screen,
             .select_all,
             .scroll_to_top,

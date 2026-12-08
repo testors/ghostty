@@ -1120,6 +1120,36 @@ palette: Palette = .{},
 /// Available since: 1.1.0
 @"split-divider-color": ?Color = null,
 
+/// Show a badge on each terminal: its name in large translucent text at the
+/// top right corner.
+///
+/// The name is the title that the window shows while that terminal is
+/// focused, unless the terminal was given a badge of its own with the
+/// `prompt_surface_badge` keybind action. The badge is drawn above the
+/// terminal's text, which shows through it.
+///
+/// The `toggle_badge` keybind action shows or hides the badges of all
+/// terminals until Ghostty quits or this setting changes.
+///
+/// Currently only supported on macOS.
+badge: bool = true,
+
+/// The color of the badge. If this is not set, the badge has the foreground
+/// color.
+///
+/// Specified as either hex (`#RRGGBB` or `RRGGBB`) or a named X11 color.
+@"badge-color": ?Color = null,
+
+/// The opacity of the badge, from 0 (invisible) to 1 (opaque). The text
+/// under the badge gets harder to read as this goes up. A value outside of
+/// the range 0 to 1 will be clamped to the nearest valid value.
+@"badge-opacity": f64 = 0.3,
+
+/// The font size of the badge in points. A badge that is wider than half of
+/// the terminal or taller than a fifth of it at this size is drawn smaller
+/// to fit.
+@"badge-font-size": f32 = 72,
+
 /// Control when Ghostty preserves a zoomed split. Under normal circumstances,
 /// any operation that changes focus or layout of the split tree in a window
 /// will unzoom any zoomed split. This configuration allows you to control
@@ -5034,6 +5064,10 @@ pub fn finalize(self: *Config) !void {
     // Clamp our split opacity
     self.@"unfocused-split-opacity" = @min(1.0, @max(0.15, self.@"unfocused-split-opacity"));
 
+    // Clamp our badge opacity and font size
+    self.@"badge-opacity" = @min(1.0, @max(0.0, self.@"badge-opacity"));
+    self.@"badge-font-size" = @max(1.0, self.@"badge-font-size");
+
     // Clamp our contrast
     self.@"minimum-contrast" = @min(21, @max(1, self.@"minimum-contrast"));
 
@@ -7389,6 +7423,16 @@ pub const Keybinds = struct {
                 alloc,
                 .{ .key = .{ .unicode = 't' }, .mods = .{ .super = true, .ctrl = true } },
                 .{ .tile_windows = {} },
+            );
+            try self.set.put(
+                alloc,
+                .{ .key = .{ .unicode = 'r' }, .mods = .{ .super = true, .ctrl = true } },
+                .{ .prompt_surface_badge = {} },
+            );
+            try self.set.put(
+                alloc,
+                .{ .key = .{ .unicode = 'b' }, .mods = .{ .super = true, .ctrl = true } },
+                .{ .toggle_badge = {} },
             );
             try self.set.put(
                 alloc,
