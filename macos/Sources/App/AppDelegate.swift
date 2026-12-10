@@ -76,6 +76,7 @@ class AppDelegate: NSObject,
     @IBOutlet private var menuResetTitle: NSMenuItem?
     @IBOutlet private var menuResetTabTitle: NSMenuItem?
     @IBOutlet private var menuChangeBadge: NSMenuItem?
+    @IBOutlet private var menuOpenWorkingDirectory: NSMenuItem?
     @IBOutlet private var menuToggleBadge: NSMenuItem?
     @IBOutlet private var menuReadonly: NSMenuItem?
     @IBOutlet private var menuQuickTerminal: NSMenuItem?
@@ -1234,6 +1235,7 @@ extension AppDelegate {
         self.menuMoveSplitDividerRight?.setImageIfDesired(systemSymbolName: "arrow.right.to.line")
         self.menuFloatOnTop?.setImageIfDesired(systemSymbolName: "square.filled.on.square")
         self.menuTileWindows?.setImageIfDesired(systemSymbolName: "rectangle.grid.3x2")
+        self.menuOpenWorkingDirectory?.setImageIfDesired(systemSymbolName: "folder")
         self.menuFindParent?.setImageIfDesired(systemSymbolName: "text.page.badge.magnifyingglass")
     }
 
@@ -1259,6 +1261,7 @@ extension AppDelegate {
         syncMenuShortcut(config, action: "new_split:left", menuItem: self.menuSplitLeft)
         syncMenuShortcut(config, action: "new_split:down", menuItem: self.menuSplitDown)
         syncMenuShortcut(config, action: "new_split:up", menuItem: self.menuSplitUp)
+        syncMenuShortcut(config, action: "open_working_directory", menuItem: self.menuOpenWorkingDirectory)
 
         syncMenuShortcut(config, action: "undo", menuItem: self.menuUndo)
         syncMenuShortcut(config, action: "redo", menuItem: self.menuRedo)

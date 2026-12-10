@@ -385,6 +385,14 @@ pub const Action = union(enum) {
     /// set or is empty this has no effect.
     copy_title_to_clipboard,
 
+    /// Open the terminal's working directory in the file manager (Finder
+    /// on macOS). This is the directory a new window, tab, or split starts
+    /// in when it inherits the working directory.
+    ///
+    /// The shell reports the working directory, usually through shell
+    /// integration. If it hasn't, this has no effect.
+    open_working_directory,
+
     /// Increase the font size by the specified amount in points (pt).
     ///
     /// For example, `increase_font_size:1.5` will increase the font size
@@ -1464,6 +1472,7 @@ pub const Action = union(enum) {
             .copy_to_clipboard,
             .copy_url_to_clipboard,
             .copy_title_to_clipboard,
+            .open_working_directory,
             .paste_from_clipboard,
             .paste_from_selection,
             .increase_font_size,

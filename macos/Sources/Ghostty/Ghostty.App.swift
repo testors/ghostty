@@ -862,6 +862,11 @@ extension Ghostty {
                 return openUntrustedURL(action.url)
             }
 
+            if action.kind == .directory {
+                openDirectory(action.url)
+                return true
+            }
+
             if action.kind == .unknown {
                 if let url = URL(string: action.url), url.scheme != nil {
                     return openUntrustedURL(action.url)
@@ -903,7 +908,7 @@ extension Ghostty {
                 // The extension will be HTML and we do the right thing automatically.
                 break
 
-            case .osc8, .unknown:
+            case .osc8, .unknown, .directory:
                 assertionFailure("Terminal links must be handled before the generic opener")
                 return true
             }
@@ -911,6 +916,26 @@ extension Ghostty {
             // Open with the default application for the URL
             NSWorkspace.shared.open(url)
             return true
+        }
+
+        /// Opens a directory, such as the working directory, in a Finder window.
+        /// Programs in the terminal report the working directory, so it is
+        /// ignored unless it is a directory on this machine. A package such
+        /// as an app bundle is a directory that opening would launch, so it
+        /// is only selected in its parent folder.
+        private static func openDirectory(_ value: String) {
+            guard let path = FinderPath(value) else { return }
+            let url = path.url.resolvingSymlinksInPath()
+            let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey])
+            guard values?.isDirectory == true else { return }
+
+            if values?.isPackage == true {
+                NSWorkspace.shared.activateFileViewerSelecting([url])
+            } else {
+                // Unlike opening the folder, this shows a new Finder window
+                // even when one already shows another folder.
+                NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: url.path)
+            }
         }
 
         private static func openUntrustedURL(_ value: String) -> Bool {

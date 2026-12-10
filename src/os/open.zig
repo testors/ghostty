@@ -16,8 +16,8 @@ const log = std.log.scoped(.@"os-open");
 /// way to open URLs. If you are implementing an apprt for Ghostty, you should
 /// consider doing something special-cased for your platform.
 ///
-/// On macOS, untrusted kinds (`unknown`, `osc8`) return `error.UntrustedLink`
-/// because the apprt must check them first.
+/// On macOS, untrusted kinds (`unknown`, `osc8`, `directory`) return
+/// `error.UntrustedLink` because the apprt must check them first.
 pub fn open(
     kind: apprt.action.OpenUrl.Kind,
     url: []const u8,
@@ -26,7 +26,7 @@ pub fn open(
     // the apprt's safety checks by passing it to `open`.
     if (comptime builtin.target.os.tag == .macos) {
         switch (kind) {
-            .unknown, .osc8 => return error.UntrustedLink,
+            .unknown, .osc8, .directory => return error.UntrustedLink,
             .text, .html => {},
         }
     }
@@ -37,7 +37,7 @@ pub fn open(
         .macos => switch (kind) {
             .text => .{ .argv = &.{ "open", "-t", url } },
             .html => .{ .argv = &.{ "open", url } },
-            .unknown, .osc8 => unreachable,
+            .unknown, .osc8, .directory => unreachable,
         },
         .ios => return error.Unimplemented,
         else => @compileError("unsupported OS"),

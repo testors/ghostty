@@ -46,6 +46,7 @@
                 <outlet property="menuNextSplit" destination="bD7-ei-wKU" id="LeT-xw-eh4"/>
                 <outlet property="menuOpenSettings" destination="BOF-NM-1cW" id="Gst-Op-Stg"/>
                 <outlet property="menuOpenConfig" destination="Gst-Cf-Itm" id="Nze-Go-glw"/>
+                <outlet property="menuOpenWorkingDirectory" destination="owd-Mn-Itm" id="owd-Mn-Out"/>
                 <outlet property="menuPaste" destination="i27-pK-umN" id="ICc-X2-gV3"/>
                 <outlet property="menuPasteSelection" destination="akq-ov-Jjh" id="GS8-aQ-hVw"/>
                 <outlet property="menuPreviousSplit" destination="Lic-px-1wg" id="Rto-CG-yRe"/>
@@ -205,6 +206,13 @@
                                 </connections>
                             </menuItem>
                             <menuItem isSeparatorItem="YES" id="sjq-M1-UGS"/>
+                            <menuItem title="Open Working Directory in Finder" id="owd-Mn-Itm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="openWorkingDirectory:" target="-1" id="owd-Mn-Act"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem isSeparatorItem="YES" id="owd-Mn-Sep"/>
                             <menuItem title="Close" id="DVo-aG-piG">
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <connections>

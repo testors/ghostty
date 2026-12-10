@@ -5413,6 +5413,13 @@ pub fn performBindingAction(self: *Surface, action: input.Binding.Action) !bool 
             {},
         ),
 
+        .open_working_directory => {
+            // The same directory a new surface inherits.
+            const dir = try self.pwd(self.alloc) orelse return false;
+            defer self.alloc.free(dir);
+            try self.openUrl(.{ .kind = .directory, .url = dir });
+        },
+
         .paste_from_clipboard => return (try self.startClipboardRequest(
             .standard,
             .{ .paste = .standard },

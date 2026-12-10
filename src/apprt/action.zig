@@ -1060,8 +1060,9 @@ pub const OpenUrl = struct {
     /// Where the URL came from, used to decide how to open it.
     ///
     /// `text` and `html` come from Ghostty itself and can be opened
-    /// directly. `unknown` and `osc8` may come from terminal output, which
-    /// any program can control, so apprts must check them before opening.
+    /// directly. `unknown`, `osc8`, and `directory` may come from terminal
+    /// output, which any program can control, so apprts must check them
+    /// before opening.
     ///
     /// Sync with: ghostty_action_open_url_kind_e
     pub const Kind = enum(c_int) {
@@ -1084,6 +1085,12 @@ pub const OpenUrl = struct {
         /// Untrusted. The target of an OSC 8 hyperlink, exactly as the
         /// program sent it. The visible link text may not match it.
         osc8,
+
+        /// Untrusted. A local directory path to show in the file manager,
+        /// such as the working directory a program reported with OSC 7.
+        /// It may not exist, may not be a directory, or may be a bundle
+        /// that opening would launch, such as a macOS `.app`.
+        directory,
 
         test "ghostty.h OpenUrl.Kind" {
             try lib.checkGhosttyHEnum(Kind, "GHOSTTY_ACTION_OPEN_URL_KIND_");

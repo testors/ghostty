@@ -891,6 +891,7 @@ typedef enum {
   GHOSTTY_ACTION_OPEN_URL_KIND_TEXT,
   GHOSTTY_ACTION_OPEN_URL_KIND_HTML,
   GHOSTTY_ACTION_OPEN_URL_KIND_OSC8,
+  GHOSTTY_ACTION_OPEN_URL_KIND_DIRECTORY,
 } ghostty_action_open_url_kind_e;
 
 // apprt.action.OpenUrl.C

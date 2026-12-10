@@ -180,6 +180,12 @@ fn actionCommands(action: Action.Key) []const Command {
             .description = i18n.N_("Copy the terminal title to the clipboard. If the terminal title is not set this has no effect."),
         }},
 
+        .open_working_directory => comptime &.{.{
+            .action = .open_working_directory,
+            .title = i18n.N_("Open Working Directory"),
+            .description = i18n.N_("Open the terminal's working directory in the file manager."),
+        }},
+
         .paste_from_clipboard => comptime &.{.{
             .action = .paste_from_clipboard,
             .title = i18n.N_("Paste from Clipboard"),

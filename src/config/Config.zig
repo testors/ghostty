@@ -7436,6 +7436,11 @@ pub const Keybinds = struct {
             );
             try self.set.put(
                 alloc,
+                .{ .key = .{ .unicode = 'o' }, .mods = .{ .super = true, .shift = true } },
+                .{ .open_working_directory = {} },
+            );
+            try self.set.put(
+                alloc,
                 .{ .key = .{ .unicode = 'w' }, .mods = .{ .super = true, .shift = true, .alt = true } },
                 .{ .close_all_windows = {} },
             );

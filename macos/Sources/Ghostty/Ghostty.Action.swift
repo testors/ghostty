@@ -42,14 +42,17 @@ extension Ghostty.Action {
     }
 
     struct OpenURL {
-        /// Where the URL came from. `unknown` and `osc8` may come from
-        /// terminal output and must be checked before opening or revealing.
+        /// Where the URL came from. `unknown`, `osc8`, and `directory` may
+        /// come from terminal output and must be checked before opening or
+        /// revealing.
         enum Kind {
             /// May be a plain path, such as `~/notes.txt`, instead of a URL.
             case unknown
             case text
             case html
             case osc8
+            /// A plain path to show in Finder, such as the working directory.
+            case directory
 
             init(_ c: ghostty_action_open_url_kind_e) {
                 switch c {
@@ -59,6 +62,8 @@ extension Ghostty.Action {
                     self = .html
                 case GHOSTTY_ACTION_OPEN_URL_KIND_OSC8:
                     self = .osc8
+                case GHOSTTY_ACTION_OPEN_URL_KIND_DIRECTORY:
+                    self = .directory
                 default:
                     self = .unknown
                 }

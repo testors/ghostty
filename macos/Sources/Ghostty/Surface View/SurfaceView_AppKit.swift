@@ -1776,6 +1776,14 @@ extension Ghostty {
             }
         }
 
+        @IBAction func openWorkingDirectory(_ sender: Any?) {
+            guard let surface = self.surface else { return }
+            let action = "open_working_directory"
+            if !ghostty_surface_binding_action(surface, action, UInt(action.lengthOfBytes(using: .utf8))) {
+                AppDelegate.logger.warning("action failed action=\(action, privacy: .public)")
+            }
+        }
+
         @IBAction func toggleReadonly(_ sender: Any?) {
             guard let surface = self.surface else { return }
             let action = "toggle_readonly"
@@ -2341,6 +2349,10 @@ extension Ghostty.SurfaceView: NSMenuItemValidation {
 
         case #selector(findHide):
             return searchState != nil
+
+        case #selector(openWorkingDirectory):
+            // Without a working directory the action does nothing.
+            return pwd != nil
 
         case #selector(toggleReadonly):
             item.state = readonly ? .on : .off
