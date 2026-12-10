@@ -145,6 +145,13 @@ pub fn init(b: *std.Build, appVersion: []const u8, libVersion: []const u8) !Conf
             return error.UnsupportedTarget;
         }
 
+        // x86 builds are disabled. On macOS the default universal slice
+        // cross-compiled x86_64 next to arm64 and doubled the cache.
+        if (result.result.cpu.arch == .x86 or result.result.cpu.arch == .x86_64) {
+            std.log.err("x86 and x86_64 builds are disabled", .{});
+            return error.UnsupportedTarget;
+        }
+
         // If we have no minimum OS version, we set the default based on
         // our tag. Not all tags have a minimum so this may be null.
         if (result.query.os_version_min == null) {
@@ -188,7 +195,7 @@ pub fn init(b: *std.Build, appVersion: []const u8, libVersion: []const u8) !Conf
     config.xcframework_target = b.option(
         XCFrameworkTarget,
         "xcframework-target",
-        "The target for the xcframework.",
+        "The target for the xcframework. x86_64 is not built; universal is arm64-only.",
     ) orelse .universal;
 
     //---------------------------------------------------------------

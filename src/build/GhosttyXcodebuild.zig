@@ -34,16 +34,13 @@ pub fn init(
         => "ReleaseLocal",
     };
 
-    const xc_arch: ?[]const u8 = switch (deps.xcframework.target) {
-        // Universal is our default target, so we don't have to
-        // add anything.
-        .universal => null,
-
-        // Native we need to override the architecture in the Xcode
-        // project with the -arch flag.
+    // x86_64 is not a supported build target. Always pass arm64 so
+    // xcodebuild cannot fall back to a universal (arm64 + x86_64) build.
+    const xc_arch: []const u8 = switch (deps.xcframework.target) {
+        .universal => "arm64",
         .native => switch (builtin.target.cpu.arch) {
             .aarch64 => "arm64",
-            .x86_64 => "x86_64",
+            .x86_64 => @panic("x86_64 builds are disabled"),
             else => @panic("unsupported macOS arch"),
         },
     };
@@ -71,9 +68,7 @@ pub fn init(
             xc_config,
         });
 
-        // If we have a specific architecture, we need to pass it
-        // to xcodebuild.
-        if (xc_arch) |arch| step.addArgs(&.{ "-arch", arch });
+        step.addArgs(&.{ "-arch", xc_arch });
 
         // We need the xcframework
         deps.xcframework.addStepDependencies(&step.step);
@@ -107,7 +102,7 @@ pub fn init(
             "-skip-testing",
             "GhosttyUITests",
         });
-        if (xc_arch) |arch| step.addArgs(&.{ "-arch", arch });
+        step.addArgs(&.{ "-arch", xc_arch });
 
         // We need the xcframework
         deps.xcframework.addStepDependencies(&step.step);

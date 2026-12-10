@@ -27,6 +27,7 @@ def main [
         -scheme $scheme
         -configuration $configuration
         $"SYMROOT=($build_dir)"
+        -arch arm64
         ...$skip_testing
         $action)
 }

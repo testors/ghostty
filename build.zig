@@ -186,7 +186,7 @@ pub fn build(b: *std.Build) !void {
         }
     }
 
-    // libghostty-vt xcframework (Apple only, universal binary).
+    // libghostty-vt xcframework (Apple only, arm64).
     // Only when building on macOS (not cross-compiling) since
     // xcodebuild is required.
     if (config.emit_lib_vt and
