@@ -741,6 +741,10 @@ pub const Action = union(enum) {
     /// left alone, and tabs in one window count as one window. See
     /// `window-tile-gap` to leave space between the windows.
     ///
+    /// Running it again while the windows are still where it put them
+    /// returns them to where they were before. After a window is moved,
+    /// resized, or opened, it tiles again instead.
+    ///
     /// Only implemented on macOS.
     tile_windows,
 
