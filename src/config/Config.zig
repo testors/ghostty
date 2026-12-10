@@ -2418,7 +2418,7 @@ keybind: Keybinds = .{},
 /// Set it to 0 to put the windows edge to edge.
 ///
 /// Currently only supported on macOS.
-@"window-tile-gap": u32 = 1,
+@"window-tile-gap": u32 = 2,
 
 /// The position where new tabs are created. Valid values:
 ///

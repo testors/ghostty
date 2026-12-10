@@ -281,8 +281,8 @@ extension Ghostty {
         }
 
         var windowTileGap: CGFloat {
-            guard let config = self.config else { return 1 }
-            var v: CUnsignedInt = 1
+            guard let config = self.config else { return 2 }
+            var v: CUnsignedInt = 2
             let key = "window-tile-gap"
             _ = ghostty_config_get(config, &v, key, UInt(key.lengthOfBytes(using: .utf8)))
             return CGFloat(v)
