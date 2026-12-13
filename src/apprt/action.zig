@@ -394,6 +394,10 @@ pub const Action = union(Key) {
     /// Show or hide the badges of all surfaces.
     toggle_badge,
 
+    /// Put the terminal windows that tile_windows arranged on a screen back
+    /// where they were. The screen is chosen as for tile_windows.
+    untile_windows,
+
     /// Sync with: ghostty_action_tag_e
     pub const Key = enum(c_int) {
         quit,
@@ -473,6 +477,7 @@ pub const Action = union(Key) {
         tile_windows,
         prompt_badge,
         toggle_badge,
+        untile_windows,
 
         test "ghostty.h Action.Key" {
             try lib.checkGhosttyHEnum(Key, "GHOSTTY_ACTION_");

@@ -73,6 +73,7 @@
                 <outlet property="menuSplitUp" destination="Ggp-7N-GbX" id="YJF-uq-S4Y"/>
                 <outlet property="menuTerminalInspector" destination="QwP-M5-fvh" id="wJi-Dh-S9f"/>
                 <outlet property="menuTileWindows" destination="tlw-Mn-Itm" id="tlw-Mn-Out"/>
+                <outlet property="menuUntileWindows" destination="utw-Mn-Itm" id="utw-Mn-Out"/>
                 <outlet property="menuToggleBadge" destination="bdg-tg-t01" id="bdg-tg-o01"/>
                 <outlet property="menuToggleFullScreen" destination="8kY-Pi-KaY" id="yQg-6V-OO6"/>
                 <outlet property="menuToggleVisibility" destination="DOX-wA-ilh" id="iBj-Bc-2bq"/>
@@ -546,6 +547,12 @@
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <connections>
                                     <action selector="tileWindows:" target="bbz-4X-AYv" id="tlw-Mn-Act"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Untile Windows" id="utw-Mn-Itm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="untileWindows:" target="bbz-4X-AYv" id="utw-Mn-Act"/>
                                 </connections>
                             </menuItem>
                             <menuItem isSeparatorItem="YES" id="Cm3-gn-vtj"/>

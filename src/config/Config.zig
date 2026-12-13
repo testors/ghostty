@@ -7426,6 +7426,11 @@ pub const Keybinds = struct {
             );
             try self.set.put(
                 alloc,
+                .{ .key = .{ .unicode = 't' }, .mods = .{ .super = true, .ctrl = true, .shift = true } },
+                .{ .untile_windows = {} },
+            );
+            try self.set.put(
+                alloc,
                 .{ .key = .{ .unicode = 'r' }, .mods = .{ .super = true, .ctrl = true } },
                 .{ .prompt_surface_badge = {} },
             );

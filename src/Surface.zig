@@ -5138,6 +5138,11 @@ pub fn performBindingAction(self: *Surface, action: input.Binding.Action) !bool 
                 .tile_windows,
                 {},
             ),
+            .untile_windows => return try self.rt_app.performAction(
+                .{ .surface = self },
+                .untile_windows,
+                {},
+            ),
 
             else => try self.app.performAction(
                 self.rt_app,

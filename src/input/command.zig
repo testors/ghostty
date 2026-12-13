@@ -621,7 +621,13 @@ fn actionCommands(action: Action.Key) []const Command {
         .tile_windows => comptime &.{.{
             .action = .tile_windows,
             .title = i18n.N_("Tile Windows"),
-            .description = i18n.N_("Arrange the windows on this screen in a grid that fills it, or put them back."),
+            .description = i18n.N_("Arrange the windows on this screen in a grid that fills it."),
+        }},
+
+        .untile_windows => comptime &.{.{
+            .action = .untile_windows,
+            .title = i18n.N_("Untile Windows"),
+            .description = i18n.N_("Put the windows that were tiled on this screen back where they were."),
         }},
 
         .inspector => comptime &.{.{

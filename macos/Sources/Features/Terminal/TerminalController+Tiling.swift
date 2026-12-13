@@ -6,9 +6,14 @@ extension TerminalController {
         let original: NSRect
         let tiled: NSRect
 
-        init(original: NSRect, tiled: NSRect) {
+        /// The grid cell the window was moved to. Its frame is `tiled`,
+        /// unless the window could not take the cell's frame exactly.
+        let cell: NSRect
+
+        init(original: NSRect, tiled: NSRect, cell: NSRect) {
             self.original = original
             self.tiled = tiled
+            self.cell = cell
         }
     }
 
@@ -18,20 +23,65 @@ extension TerminalController {
 
     /// Arranges the terminal windows on `screen` in a grid that fills its
     /// visible frame (the screen without the menu bar and Dock), with `gap`
-    /// points between the windows and around the edges. See `WindowGrid` for
-    /// how the grid is chosen. This is the `tile_windows` keybind action.
+    /// points between the windows and around the edges. This is the
+    /// `tile_windows` keybind action.
     ///
-    /// If every window is still where the last tiling put it, this puts the
-    /// windows back where they were before instead, so the action toggles.
-    /// Moving or resizing a window, or opening a new one, makes the next
-    /// call tile again, and windows that were still tiled keep where they
-    /// were before the first tiling.
+    /// Each window goes to a cell near where it is (see `WindowGrid`), so
+    /// windows that are already tiled stay where they are, and a window
+    /// opened after one was closed takes the closed window's cell.
     ///
-    /// Hidden, minimized, and fullscreen windows and windows on other Spaces
-    /// are left alone. The tabs of a window share its frame, so a window with
-    /// tabs is one window in the grid.
+    /// `untileWindows(on:)` puts the windows back where they were before.
+    /// Tiling again keeps that frame for windows that are still where the
+    /// last tiling put them.
     static func tileWindows(on screen: NSScreen, gap: CGFloat) {
-        let windows: [NSWindow] = all.compactMap { controller in
+        let windows = tileableWindows(on: screen)
+        guard !windows.isEmpty else { return }
+
+        // A window still where it was tiled is in its cell, even one that
+        // could not take the cell's frame exactly, so that it stays there.
+        let saved = windows.map { tiledFrames(of: $0) }
+        let current = zip(windows, saved).map { window, frames in frames?.cell ?? window.frame }
+
+        let area = screen.visibleFrame
+        let grid = WindowGrid(count: windows.count, size: area.size, gap: gap)
+        let cells = grid.place(current, in: area, gap: gap)
+        for (window, (frames, cell)) in zip(windows, zip(saved, cells)) {
+            let original = frames?.original ?? window.frame
+            window.setFrame(cell, display: true)
+
+            // Other apps' windows may cover some of the grid.
+            window.orderFront(nil)
+
+            // The window may not take the frame exactly, such as when it is
+            // smaller than the window's minimum size.
+            let tiled = TileFrames(original: original, tiled: window.frame, cell: cell)
+            for tab in window.tabbedWindows ?? [window] {
+                savedTileFrames.setObject(tiled, forKey: tab)
+            }
+        }
+    }
+
+    /// Puts the terminal windows on `screen` that `tileWindows` arranged
+    /// back where they were before. A window that was moved or resized
+    /// since it was tiled stays where it is. This is the `untile_windows`
+    /// keybind action.
+    static func untileWindows(on screen: NSScreen) {
+        for window in tileableWindows(on: screen) {
+            if let frames = tiledFrames(of: window) {
+                window.setFrame(frames.original, display: true)
+            }
+            for tab in window.tabbedWindows ?? [window] {
+                savedTileFrames.removeObject(forKey: tab)
+            }
+        }
+    }
+
+    /// The terminal windows on `screen` that tiling arranges. Hidden,
+    /// minimized, and fullscreen windows and windows on other Spaces are
+    /// left alone. The tabs of a window share its frame, so a window with
+    /// tabs is one window, its selected tab.
+    private static func tileableWindows(on screen: NSScreen) -> [NSWindow] {
+        all.compactMap { controller in
             guard let window = controller.window,
                   window.isVisible,
                   !window.isMiniaturized,
@@ -42,51 +92,16 @@ extension TerminalController {
             if let selected = window.tabGroup?.selectedWindow, selected !== window { return nil }
             return window
         }
-        guard !windows.isEmpty else { return }
-
-        // The saved frames of each window that is still where it was tiled.
-        let tiled: [TileFrames?] = windows.map { window in
-            guard let frames = tileFrames(of: window), frames.tiled == window.frame else { return nil }
-            return frames
-        }
-
-        let restore = tiled.compactMap { $0 }
-        if restore.count == windows.count {
-            for (window, frames) in zip(windows, restore) {
-                window.setFrame(frames.original, display: true)
-                for tab in window.tabbedWindows ?? [window] {
-                    savedTileFrames.removeObject(forKey: tab)
-                }
-            }
-            return
-        }
-
-        let area = screen.visibleFrame
-        let grid = WindowGrid(count: windows.count, size: area.size, gap: gap)
-        let originals = zip(windows, tiled).map { window, frames in
-            (window: window, original: frames?.original ?? window.frame)
-        }
-        let ordered = grid.order(originals, by: { $0.window.frame })
-        for ((window, original), frame) in zip(ordered, grid.frames(in: area, gap: gap)) {
-            window.setFrame(frame, display: true)
-
-            // Other apps' windows may cover some of the grid.
-            window.orderFront(nil)
-
-            // The window may not take the frame exactly, such as when it is
-            // smaller than the window's minimum size.
-            let frames = TileFrames(original: original, tiled: window.frame)
-            for tab in window.tabbedWindows ?? [window] {
-                savedTileFrames.setObject(frames, forKey: tab)
-            }
-        }
     }
 
-    /// The saved frames of `window` or of any of its tabs. A tab opened after
-    /// tiling has none of its own.
-    private static func tileFrames(of window: NSWindow) -> TileFrames? {
+    /// The saved frames of `window` or of any of its tabs if it is still
+    /// where the last tiling put it. A tab opened after tiling has none of
+    /// its own.
+    private static func tiledFrames(of window: NSWindow) -> TileFrames? {
         for tab in window.tabbedWindows ?? [window] {
-            if let frames = savedTileFrames.object(forKey: tab) { return frames }
+            if let frames = savedTileFrames.object(forKey: tab) {
+                return frames.tiled == window.frame ? frames : nil
+            }
         }
         return nil
     }

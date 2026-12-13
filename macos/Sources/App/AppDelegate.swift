@@ -64,6 +64,7 @@ class AppDelegate: NSObject,
     @IBOutlet private var menuSelectSplitRight: NSMenuItem?
     @IBOutlet private var menuReturnToDefaultSize: NSMenuItem?
     @IBOutlet private var menuTileWindows: NSMenuItem?
+    @IBOutlet private var menuUntileWindows: NSMenuItem?
     @IBOutlet private var menuFloatOnTop: NSMenuItem?
     @IBOutlet private var menuUseAsDefault: NSMenuItem?
     @IBOutlet private var menuSetAsDefaultTerminal: NSMenuItem?
@@ -1041,6 +1042,10 @@ class AppDelegate: NSObject,
         tileWindows(on: nil)
     }
 
+    @IBAction func untileWindows(_ sender: Any?) {
+        untileWindows(on: nil)
+    }
+
     @IBAction func toggleBadge(_ sender: Any?) {
         ghostty.toggleBadge()
     }
@@ -1049,17 +1054,31 @@ class AppDelegate: NSObject,
     /// screen, this uses the screen of the focused window, or of the
     /// terminal window that was focused last.
     func tileWindows(on screen: NSScreen?) {
+        guard let screen = tilingScreen(screen) else { return }
+        TerminalController.tileWindows(on: screen, gap: ghostty.config.windowTileGap)
+    }
+
+    /// Puts the terminal windows on `screen` that `tileWindows(on:)`
+    /// arranged back where they were. The screen is chosen as there.
+    func untileWindows(on screen: NSScreen?) {
+        guard let screen = tilingScreen(screen) else { return }
+        TerminalController.untileWindows(on: screen)
+    }
+
+    /// `screen`, or else the screen of the focused window or of the terminal
+    /// window that was focused last, for tiling. Also brings the app to the
+    /// front, since a global keybind can tile while another app is focused.
+    private func tilingScreen(_ screen: NSScreen?) -> NSScreen? {
         guard let screen = screen
                 ?? NSApp.keyWindow?.screen
                 ?? TerminalController.preferredParent?.window?.screen
-                ?? NSScreen.main else { return }
+                ?? NSScreen.main else { return nil }
 
-        // A global keybind can tile while another app is focused.
         if !NSApp.isActive {
             NSApp.activate(ignoringOtherApps: true)
         }
 
-        TerminalController.tileWindows(on: screen, gap: ghostty.config.windowTileGap)
+        return screen
     }
 
     @IBAction func showAbout(_ sender: Any?) {
@@ -1235,6 +1254,7 @@ extension AppDelegate {
         self.menuMoveSplitDividerRight?.setImageIfDesired(systemSymbolName: "arrow.right.to.line")
         self.menuFloatOnTop?.setImageIfDesired(systemSymbolName: "square.filled.on.square")
         self.menuTileWindows?.setImageIfDesired(systemSymbolName: "rectangle.grid.3x2")
+        self.menuUntileWindows?.setImageIfDesired(systemSymbolName: "rectangle.on.rectangle")
         self.menuOpenWorkingDirectory?.setImageIfDesired(systemSymbolName: "folder")
         self.menuFindParent?.setImageIfDesired(systemSymbolName: "text.page.badge.magnifyingglass")
     }
@@ -1290,6 +1310,7 @@ extension AppDelegate {
         syncMenuShortcut(config, action: "equalize_splits", menuItem: self.menuEqualizeSplits)
         syncMenuShortcut(config, action: "reset_window_size", menuItem: self.menuReturnToDefaultSize)
         syncMenuShortcut(config, action: "tile_windows", menuItem: self.menuTileWindows)
+        syncMenuShortcut(config, action: "untile_windows", menuItem: self.menuUntileWindows)
 
         syncMenuShortcut(config, action: "increase_font_size:1", menuItem: self.menuIncreaseFontSize)
         syncMenuShortcut(config, action: "decrease_font_size:1", menuItem: self.menuDecreaseFontSize)

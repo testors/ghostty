@@ -743,18 +743,27 @@ pub const Action = union(enum) {
     /// Arrange all terminal windows on the screen of the focused window in
     /// a grid that fills the screen, such as 3 columns by 2 rows for six
     /// windows on a 16:9 screen. The grid is chosen so that each window
-    /// is about as wide as it is tall. Windows keep their order from top
-    /// left to bottom right, and when the last row has fewer windows they
+    /// is about as wide as it is tall. When a row has fewer windows they
     /// are made wider to fill it. Minimized and fullscreen windows are
     /// left alone, and tabs in one window count as one window. See
     /// `window-tile-gap` to leave space between the windows.
     ///
-    /// Running it again while the windows are still where it put them
-    /// returns them to where they were before. After a window is moved,
-    /// resized, or opened, it tiles again instead.
+    /// Each window goes to a place in the grid near where it is, moving
+    /// the windows as little as possible. Windows that are already tiled
+    /// stay where they are, so after closing a tiled window and opening a
+    /// new one, tiling puts the new window where the closed one was.
+    ///
+    /// Use `untile_windows` to put the windows back where they were.
     ///
     /// Only implemented on macOS.
     tile_windows,
+
+    /// Put the windows that `tile_windows` arranged on the screen of the
+    /// focused window back where they were before. Windows that were moved
+    /// or resized since they were tiled stay where they are.
+    ///
+    /// Only implemented on macOS.
+    untile_windows,
 
     /// Control the visibility of the terminal inspector.
     ///
@@ -1455,6 +1464,7 @@ pub const Action = union(enum) {
             .undo,
             .redo,
             .tile_windows,
+            .untile_windows,
             .toggle_badge,
             => .app,
 

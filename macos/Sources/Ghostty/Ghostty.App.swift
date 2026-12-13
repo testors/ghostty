@@ -724,7 +724,10 @@ extension Ghostty {
                 resetWindowSize(app, target: target)
 
             case GHOSTTY_ACTION_TILE_WINDOWS:
-                return tileWindows(app, target: target)
+                return tileWindows(app, target: target, untile: false)
+
+            case GHOSTTY_ACTION_UNTILE_WINDOWS:
+                return tileWindows(app, target: target, untile: true)
 
             case GHOSTTY_ACTION_PROMPT_BADGE:
                 return promptBadge(app, target: target)
@@ -2272,25 +2275,35 @@ extension Ghostty {
             }
         }
 
+        /// Tiles the windows, or with `untile` puts them back, on the
+        /// screen showing the target surface, or for the app on the screen
+        /// the app delegate picks.
         private static func tileWindows(
             _ app: ghostty_app_t,
-            target: ghostty_target_s) -> Bool {
+            target: ghostty_target_s,
+            untile: Bool) -> Bool {
             guard let appDelegate = NSApplication.shared.delegate as? AppDelegate else { return false }
+            let screen: NSScreen?
             switch target.tag {
             case GHOSTTY_TARGET_APP:
-                appDelegate.tileWindows(on: nil)
-                return true
+                screen = nil
 
             case GHOSTTY_TARGET_SURFACE:
                 guard let surface = target.target.surface else { return false }
                 guard let surfaceView = self.surfaceView(from: surface) else { return false }
-                appDelegate.tileWindows(on: surfaceView.window?.screen)
-                return true
+                screen = surfaceView.window?.screen
 
             default:
                 assertionFailure()
                 return false
             }
+
+            if untile {
+                appDelegate.untileWindows(on: screen)
+            } else {
+                appDelegate.tileWindows(on: screen)
+            }
+            return true
         }
 
         private static func resizeWindow(
